@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090d18">
+<title>Games</title>
+<style>
+:root{--bg:#090d18;--panel:#111827;--panel2:#182235;--line:#26334a;--muted:#9aa8bd;--text:#f4f7fb;--accent:#7c5cff;--accent2:#22d3ee}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1b2850 0,transparent 45%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#090d18eF;backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top{max-width:1240px;margin:auto;padding:17px 22px;display:flex;gap:18px;align-items:center}
+.logo{font-weight:900;font-size:20px;letter-spacing:.04em;white-space:nowrap}.logo span{color:var(--accent2)}
+.search{flex:1;position:relative}.search input{width:100%;background:#111a2a;border:1px solid var(--line);border-radius:12px;padding:12px 15px 12px 42px;color:var(--text);outline:none}.search input:focus{border-color:var(--accent)}
+.search:before{content:"⌕";position:absolute;left:15px;top:5px;font-size:25px;color:var(--muted)}
+main{max-width:1240px;margin:auto;padding:28px 22px 60px}
+.hero{padding:28px;border:1px solid #303c59;border-radius:20px;background:linear-gradient(120deg,#1a2440,#111827 65%,#14283a);margin-bottom:24px}
+.hero h1{font-size:clamp(27px,4vw,42px);margin:0 0 7px;letter-spacing:-.04em}.hero p{margin:0;color:#bdc9da;max-width:650px}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:22px 0}.chip{border:1px solid var(--line);background:#111827;color:#c4cfdf;border-radius:999px;padding:8px 14px;cursor:pointer}.chip.active,.chip:hover{background:#30265f;border-color:#7257ed;color:white}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:22px 0 13px}.section-head h2{font-size:20px;margin:0}.count{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:15px}
+.card{background:linear-gradient(155deg,#151f31,#101725);border:1px solid var(--line);border-radius:15px;overflow:hidden;transition:.18s transform,.18s border-color;min-width:0}.card:hover{transform:translateY(-3px);border-color:#6555b9}
+.thumb{height:118px;display:grid;place-items:center;font-size:46px;background:linear-gradient(135deg,var(--c1),var(--c2));position:relative}.tag{position:absolute;top:9px;left:9px;font-size:10px;letter-spacing:.06em;text-transform:uppercase;background:#090d18c9;padding:4px 7px;border-radius:6px;color:#e7edfa}
+.cardbody{padding:12px}.card h3{margin:0 0 4px;font-size:15px}.card p{margin:0 0 12px;color:var(--muted);font-size:12px;min-height:35px}.play{width:100%;border:0;border-radius:9px;padding:9px;background:var(--accent);color:white;font-weight:700;cursor:pointer}.play:hover{filter:brightness(1.12)}.play:disabled{background:#344054;color:#aab4c3;cursor:not-allowed}
+.empty{display:none;padding:30px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
+dialog{border:1px solid #394765;border-radius:17px;background:#0d1422;color:var(--text);width:min(900px,94vw);max-height:90vh;padding:0;box-shadow:0 25px 90px #000b}dialog::backdrop{background:#02040acc;backdrop-filter:blur(5px)}
+.modalhead{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}.modalhead h2{font-size:17px;margin:0}.close{border:1px solid var(--line);background:#1b2638;color:white;border-radius:8px;padding:6px 11px;cursor:pointer}
+.gamearea{padding:18px}.gameframe{width:100%;height:min(62vh,560px);border:0;border-radius:10px;background:#fff}.instructions{color:var(--muted);font-size:13px;margin:10px 0 0}
+.gamebox{min-height:300px;background:#111a2a;border:1px solid var(--line);border-radius:12px;padding:20px;display:grid;place-items:center;text-align:center}
+.gamebox button,.gamebox input{padding:10px 14px;border-radius:8px;border:1px solid var(--line);margin:5px}.gamebox button{background:var(--accent);color:#fff;cursor:pointer}.gamebox input{background:#0a1120;color:#fff}
+footer{text-align:center;color:#78869c;padding:24px;font-size:12px}
+@media(max-width:600px){.top{padding:12px;flex-wrap:wrap}.logo{width:100%}.search{flex-basis:100%}main{padding:18px 13px 45px}.hero{padding:21px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.thumb{height:95px}.cardbody{padding:10px}.card h3{font-size:13px}}
+</style>
+</head>
+<body>
+<header><div class="top">
+  <div class="logo">GAMES<span>•</span></div>
+  <div class="search"><input id="search" type="search" placeholder="Search games..." aria-label="Search games"></div>
+</div></header>
+<main>
+  <section class="hero"><h1>Find your next game.</h1><p>Pick a game, take a break and have fun. Browse the collection or search for something specific.</p></section>
+  <nav class="toolbar" id="filters" aria-label="Game categories">
+    <button class="chip active" data-category="All">All games</button>
+    <button class="chip" data-category="Arcade">Arcade</button>
+    <button class="chip" data-category="Puzzle">Puzzle</button>
+    <button class="chip" data-category="Action">Action</button>
+    <button class="chip" data-category="Sports">Sports</button>
+    <button class="chip" data-category="Classic">Classic</button>
+  </nav>
+  <div class="section-head"><h2>All games</h2><span class="count" id="count">25 games</span></div>
+  <section class="grid" id="grid"></section>
+  <div class="empty" id="empty">No games found. Try another search or category.</div>
+</main>
+<footer>Use games only where permitted. Some games may be unavailable on filtered networks.</footer>
+
+<dialog id="modal">
+  <div class="modalhead"><h2 id="modalTitle">Game</h2><button class="close" id="close">✕ Close</button></div>
+  <div class="gamearea" id="gameArea"></div>
+</dialog>
+<script>
+const games = [
+ {id:"snake",name:"Snake",category:"Classic",emoji:"🐍",desc:"Eat, grow and avoid your own tail.",colors:["#124e45","#1b9a77"],builtin:"snake"},
+ {id:"tictactoe",name:"Tic-Tac-Toe",category:"Puzzle",emoji:"⭕",desc:"A quick game of Xs and Os.",colors:["#29245f","#6654c9"],builtin:"ttt"},
+ {id:"memory",name:"Memory Match",category:"Puzzle",emoji:"🧠",desc:"Find all matching pairs.",colors:["#4b285f","#a34cb5"],builtin:"memory"},
+ {id:"reaction",name:"Reaction Test",category:"Arcade",emoji:"⚡",desc:"Test how fast you can react.",colors:["#5b321d","#e58b35"],builtin:"reaction"},
+ {id:"number",name:"Number Guess",category:"Puzzle",emoji:"🔢",desc:"Guess the hidden number.",colors:["#183d62","#278ac5"],builtin:"number"},
+ {id:"platformer",name:"Pixel Platformer",category:"Action",emoji:"👾",desc:"A classic-style platform adventure.",colors:["#263c69","#547fce"]},
+ {id:"racer",name:"Speed Racer",category:"Sports",emoji:"🏎️",desc:"Race your way to the finish.",colors:["#59252c","#c94d59"]},
+ {id:"basketball",name:"Basketball",category:"Sports",emoji:"🏀",desc:"Take your shot at the hoop.",colors:["#5a351c","#d17a31"]},
+ {id:"chess",name:"Chess",category:"Classic",emoji:"♟️",desc:"Plan ahead and outsmart your rival.",colors:["#34404a","#7c8c9c"]},
+ {id:"mines",name:"Minesweeper",category:"Puzzle",emoji:"💣",desc:"Clear the board without a mine.",colors:["#34404a","#697b8e"]},
+ {id:"breakout",name:"Brick Breaker",category:"Arcade",emoji:"🧱",desc:"Bounce the ball and clear the bricks.",colors:["#4a2b66","#a45ed1"]},
+ {id:"2048",name:"2048",category:"Puzzle",emoji:"🔲",desc:"Combine tiles to reach 2048.",colors:["#6b5127","#c59b42"]},
+ {id:"runner",name:"Endless Runner",category:"Action",emoji:"🏃",desc:"Keep moving and dodge obstacles.",colors:["#18534b","#35a18e"]},
+ {id:"tennis",name:"Tennis",category:"Sports",emoji:"🎾",desc:"Serve, rally and score.",colors:["#365c24","#85b844"]},
+ {id:"pool",name:"Pool",category:"Sports",emoji:"🎱",desc:"Line up the perfect shot.",colors:["#124e45","#218c76"]},
+ {id:"mahjong",name:"Mahjong",category:"Puzzle",emoji:"🀄",desc:"Match tiles and clear the board.",colors:["#633b31","#b4775c"]},
+ {id:"solitaire",name:"Solitaire",category:"Classic",emoji:"🃏",desc:"A timeless card-game favourite.",colors:["#1b4c46","#378d79"]},
+ {id:"word",name:"Word Search",category:"Puzzle",emoji:"🔤",desc:"Find the hidden words.",colors:["#263c69","#5b7fc4"]},
+ {id:"flappy",name:"Flappy Flyer",category:"Arcade",emoji:"🐤",desc:"Tap to fly through the gaps.",colors:["#34527b","#73a6d8"]},
+ {id:"space",name:"Space Defender",category:"Action",emoji:"🚀",desc:"Defend the galaxy from invaders.",colors:["#171b45","#555cc5"]},
+ {id:"golf",name:"Mini Golf",category:"Sports",emoji:"⛳",desc:"Aim carefully and sink the putt.",colors:["#315b31","#77a94a"]},
+ {id:"tower",name:"Tower Stack",category:"Arcade",emoji:"🏗️",desc:"Stack blocks as high as you can.",colors:["#4a3c71","#9b7bd1"]},
+ {id:"checkers",name:"Checkers",category:"Classic",emoji:"🔴",desc:"Jump pieces and win the board.",colors:["#552c35","#b95665"]},
+ {id:"sudoku",name:"Sudoku",category:"Puzzle",emoji:"９",desc:"Fill the grid with logic.",colors:["#23485c","#4b91b5"]},
+ {id:"boxing",name:"Boxing",category:"Action",emoji:"🥊",desc:"Step into the ring.",colors:["#5a2630","#c64b5c"]}
+];
+const grid=document.getElementById("grid"), search=document.getElementById("search"), count=document.getElementById("count"), empty=document.getElementById("empty");
+let category="All";
+function render(){
+ const q=search.value.trim().toLowerCase();
+ const list=games.filter(g=>(category==="All"||g.category===category)&&(g.name.toLowerCase().includes(q)||g.desc.toLowerCase().includes(q)));
+ grid.innerHTML=list.map(g=>`<article class="card"><div class="thumb" style="--c1:${g.colors[0]};--c2:${g.colors[1]}"><span>${g.emoji}</span><span class="tag">${g.category}</span></div><div class="cardbody"><h3>${g.name}</h3><p>${g.desc}</p><button class="play" data-id="${g.id}">${g.builtin?"Play now":"Add game URL"}</button></div></article>`).join("");
+ count.textContent=`${list.length} of 25 games`;
+ empty.style.display=list.length?"none":"block";
+}
+document.getElementById("filters").addEventListener("click",e=>{const b=e.target.closest("button[data-category]");if(!b)return;category=b.dataset.category;document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x===b));render()});
+search.addEventListener("input",render);
+const modal=document.getElementById("modal"), area=document.getElementById("gameArea"), title=document.getElementById("modalTitle");
+document.getElementById("close").onclick=()=>{modal.close();area.innerHTML=""};
+grid.addEventListener("click",e=>{const b=e.target.closest("button[data-id]");if(!b)return;const g=games.find(x=>x.id===b.dataset.id);openGame(g)});
+function openGame(g){
+ title.textContent=g.name;
+ if(g.builtin){area.innerHTML=`<div class="gamebox" id="builtin"></div>`;modal.showModal();launchBuiltin(g.builtin)}
+ else {
+   area.innerHTML=`<div class="gamebox"><div><h3>${g.emoji} ${g.name}</h3><p>This catalogue slot is ready for a game embed.</p><p class="instructions">To add a game: open <b>index.html</b>, find <code>const games = [...]</code>, and add <code>url:"https://your-embed-url"</code> to this game's entry. Then add the iframe support described in README.md.</p><p class="instructions">Only embed games you have permission to use, and follow their hosting terms.</p></div></div>`;
+   modal.showModal();
+ }
+}
+function launchBuiltin(type){
+ const box=document.getElementById("builtin");
+ if(type==="snake"){
+  box.innerHTML=`<div><canvas id="snakeCanvas" width="400" height="400" style="max-width:100%;background:#07121a;border-radius:10px"></canvas><p>Use arrow keys or WASD. Press an arrow key to start.</p><b id="snakeScore">Score: 0</b></div>`;
+  const c=document.getElementById("snakeCanvas"),ctx=c.getContext("2d"),size=20;let snake=[{x:10,y:10}],dir={x:0,y:0},food={x:5,y:5},score=0,alive=true;
+  function draw(){ctx.fillStyle="#07121a";ctx.fillRect(0,0,400,400);ctx.fillStyle="#f59e0b";ctx.fillRect(food.x*size,food.y*size,size-2,size-2);ctx.fillStyle="#2dd4bf";snake.forEach(p=>ctx.fillRect(p.x*size,p.y*size,size-2,size-2))}
+  function tick(){if(!alive)return;if(dir.x||dir.y){let h={x:snake[0].x+dir.x,y:snake[0].y+dir.y};if(h.x<0||h.y<0||h.x>=20||h.y>=20||snake.some(p=>p.x===h.x&&p.y===h.y)){alive=false;box.insertAdjacentHTML("beforeend","<p>Game over — close and reopen to try again.</p>");return}snake.unshift(h);if(h.x===food.x&&h.y===food.y){score++;document.getElementById("snakeScore").textContent="Score: "+score;food={x:Math.floor(Math.random()*20),y:Math.floor(Math.random()*20)}}else snake.pop()}draw()}
+  const key=e=>{const m={ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]};if(m[e.key]){e.preventDefault();let [x,y]=m[e.key];if(x!==-dir.x||y!==-dir.y)dir={x,y}}};window.addEventListener("keydown",key);let timer=setInterval(()=>{if(!modal.open){clearInterval(timer);window.removeEventListener("keydown",key)}else tick()},125);draw();
+ } else if(type==="ttt"){
+  box.innerHTML=`<div><h3>Play Tic-Tac-Toe</h3><div id="board" style="display:grid;grid-template-columns:repeat(3,75px);gap:7px"></div><p id="tttStatus">Your turn: X</p><button id="tttReset">Restart</button></div>`;
+  let cells=Array(9).fill(""),turn="X",done=false;const board=document.getElementById("board"),status=document.getElementById("tttStatus");
+  function paint(){board.innerHTML=cells.map((v,i)=>`<button data-i="${i}" style="height:70px;font-size:26px;background:#202d43">${v}</button>`).join("")}
+  board.onclick=e=>{let b=e.target.closest("button[data-i]");if(!b||done||cells[+b.dataset.i])return;cells[+b.dataset.i]=turn;let wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];let won=wins.some(a=>a.every(i=>cells[i]===turn));if(won){done=true;status.textContent=turn+" wins!"}else if(cells.every(Boolean)){done=true;status.textContent="It's a draw!"}else{turn=turn==="X"?"O":"X";status.textContent="Your turn: "+turn}paint()};
+  document.getElementById("tttReset").onclick=()=>{cells=Array(9).fill("");turn="X";done=false;status.textContent="Your turn: X";paint()};paint();
+ } else if(type==="memory"){
+  box.innerHTML=`<div><h3>Match the pairs</h3><div id="memBoard" style="display:grid;grid-template-columns:repeat(4,60px);gap:7px"></div><p id="memStatus">Find all 6 pairs.</p><button id="memReset">New game</button></div>`;
+  const symbols=["🍋","🍋","🚀","🚀","🐸","🐸","🎧","🎧","⭐","⭐","🍕","🍕"];let vals=[],chosen=[],locked=false,matches=0;
+  function setup(){vals=symbols.slice().sort(()=>Math.random()-.5);chosen=[];locked=false;matches=0;paint();document.getElementById("memStatus").textContent="Find all 6 pairs."}
+  function paint(){document.getElementById("memBoard").innerHTML=vals.map((v,i)=>`<button data-i="${i}" style="height:60px;font-size:24px;background:${chosen.includes(i)?"#334866":"#202d43"}">${chosen.includes(i)||matched.includes(i)?v:"?"}</button>`).join("")}
+  let matched=[];document.getElementById("memBoard").onclick=e=>{let b=e.target.closest("button[data-i]"),i=b?+b.dataset.i:-1;if(i<0||locked||chosen.includes(i)||matched.includes(i))return;chosen.push(i);paint();if(chosen.length===2){if(vals[chosen[0]]===vals[chosen[1]]){matched.push(...chosen);matches++;chosen=[];document.getElementById("memStatus").textContent=matches===6?"You matched them all!":"Matches: "+matches;paint()}else{locked=true;setTimeout(()=>{chosen=[];locked=false;paint()},750)}}};document.getElementById("memReset").onclick=()=>{matched=[];setup()};setup();
+ } else if(type==="reaction"){
+  box.innerHTML=`<div><h3>Reaction test</h3><p id="reactText">Press start, then wait for green.</p><button id="reactStart">Start</button><div id="reactResult"></div></div>`;
+  let start=0,timer;const panel=box.querySelector("div");document.getElementById("reactStart").onclick=()=>{clearTimeout(timer);panel.style.background="#7f2635";document.getElementById("reactText").textContent="Wait for green...";document.getElementById("reactResult").textContent="";timer=setTimeout(()=>{panel.style.background="#176b4b";start=performance.now();document.getElementById("reactText").textContent="CLICK NOW!"},1000+Math.random()*3000)};
+  panel.onclick=e=>{if(e.target.id==="reactStart")return;if(start){document.getElementById("reactResult").textContent="Your time: "+Math.round(performance.now()-start)+" ms";start=0}else if(document.getElementById("reactText").textContent.includes("Wait"))document.getElementById("reactText").textContent="Too soon! Press start to try again."};
+ } else if(type==="number"){
+  box.innerHTML=`<div><h3>Guess the number (1–100)</h3><input id="guess" type="number" min="1" max="100" placeholder="Your guess"><button id="guessBtn">Guess</button><p id="guessMsg">I'm thinking of a number...</p><button id="guessReset">New number</button></div>`;
+  let target=Math.floor(Math.random()*100)+1;const msg=document.getElementById("guessMsg");document.getElementById("guessBtn").onclick=()=>{let n=Number(document.getElementById("guess").value);if(!n||n<1||n>100){msg.textContent="Enter a number from 1 to 100.";return}msg.textContent=n===target?"Correct! You got it!":n<target?"Too low — try again.":"Too high — try again."};document.getElementById("guessReset").onclick=()=>{target=Math.floor(Math.random()*100)+1;document.getElementById("guess").value="";msg.textContent="New number picked!"};
+ }
+}
+render();
+</script>
+</body></html>
